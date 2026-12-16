@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "视频图片下载 · M3U8 / YouTube / X / INS",
+  "version": "2.1",
+  "description": "在视频和图片右上角显示下载按钮；YouTube / X / Instagram / TikTok 等站点走 yt-dlp，其余走 m3u8 / 直链引擎，图片走独立下载通道。",
+  "permissions": ["cookies", "storage", "tabs"],
+  "host_permissions": ["<all_urls>", "http://127.0.0.1:18632/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "action": { "default_title": "视频下载 · 设置" },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}

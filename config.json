@@ -1,0 +1,8 @@
+{
+    "Port": 18632,
+    "NameMode": "title",
+    "DownloadDir": "",
+    "Proxy": "",
+    "Threads": 64,
+    "MaxParallel": 2
+}

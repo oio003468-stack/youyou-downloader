@@ -1,0 +1,45 @@
+{
+  "manifest_version": 2,
+  "name": "视频抓取 · M3U8 下载器",
+  "version": "1.0",
+  "description": "自动发现网页里的视频地址（m3u8/mpd/mp4/flv），点一下交给本机的 M3U8 下载器，带 Cookie/Referer 下载到指定目录。",
+  "permissions": [
+    "webRequest",
+    "cookies",
+    "storage",
+    "tabs",
+    "<all_urls>",
+    "http://127.0.0.1:18632/*"
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "browser_action": {
+    "default_title": "视频抓取：显示/隐藏面板",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "m3u8-sniffer@local",
+      "strict_min_version": "78.0"
+    }
+  }
+}

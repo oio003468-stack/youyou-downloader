@@ -1,0 +1,23 @@
+# 第三方可执行内核（请按 README 自行下载放置）
+*.exe
+
+# 登录 Cookie / 日志 / 缓存 / 下载产物
+cookies.txt
+ins_cookies.txt
+log.txt
+Logs/
+tmp/
+output/
+_tools/cache.sqlite3
+
+# 备份与打包产物
+_备份*/
+打包/
+*.zip
+*.xpi
+
+# 常规忽略
+__pycache__/
+*.tmp
+Thumbs.db
+.DS_Store
