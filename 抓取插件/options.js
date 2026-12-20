@@ -32,7 +32,7 @@ async function refresh() {
     $('dir').title = p.dir || '';
     if (!$('dirInput').value) $('dirInput').value = p.dir || '';
   } else {
-    $('svc').innerHTML = dot(false, '未启动：请先双击「抓取服务.bat」');
+    $('svc').innerHTML = dot(false, '未启动：请先双击「启动.cmd」（或桌面悠悠下载器图标）');
     $('yt').innerHTML = dot(false, '未知');
     $('px').innerHTML = dot(false, '未知');
   }

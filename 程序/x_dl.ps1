@@ -7,17 +7,17 @@
 # X / Twitter 下载入口：单条帖子、博主主页、点赞页、媒体页都走这里。
 # 图片 / 视频由 gallery-dl 抓；单条帖子里的视频先用 yt-dlp 拿最高画质，失败再退回 gallery-dl。
 $ErrorActionPreference = 'Continue'
-$root = $PSScriptRoot
+$root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
 
-$exe = Join-Path $root '_tools\gallery-dl.exe'
-$ytExe = Join-Path $root 'yt-dlp.exe'
-$cookieFile = Join-Path $root 'cookies.txt'
-$configPath = Join-Path $root 'config.json'
+$exe = Join-Path $root '工具\gallery-dl.exe'
+$ytExe = Join-Path $root '工具\yt-dlp.exe'
+$cookieFile = Join-Path $root '配置\cookies.txt'
+$configPath = Join-Path $root '配置\config.json'
 
 if (-not (Test-Path -LiteralPath $exe)) {
     Write-Host ''
-    Write-Host '  [错误] 缺少 _tools\gallery-dl.exe，无法下载 X。' -ForegroundColor Red
+    Write-Host '  [错误] 缺少 工具\gallery-dl.exe，无法下载 X。' -ForegroundColor Red
     Write-Host '  请把整个 M3U8下载器 文件夹保持完整。' -ForegroundColor DarkGray
     exit 1
 }

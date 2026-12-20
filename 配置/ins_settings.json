@@ -1,0 +1,9 @@
+{
+  "SaveDir": "output",
+  "Proxy": "http://127.0.0.1:10808",
+  "Login": 4,
+  "CookieFile": "配置\\ins_cookies.txt",
+  "Type": 1,
+  "Meta": false,
+  "Limit": 0
+}

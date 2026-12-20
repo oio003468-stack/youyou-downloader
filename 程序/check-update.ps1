@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
 $UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
-$exe = Join-Path $PSScriptRoot 'N_m3u8DL-RE.exe'
+$exe = Join-Path (Split-Path -Parent $PSScriptRoot) '工具\N_m3u8DL-RE.exe'
 $localRaw = (Get-Item -LiteralPath $exe).VersionInfo.ProductVersion
 $local = ([regex]::Match($localRaw, '\d+\.\d+\.\d+')).Value
 Write-Host ''
@@ -25,7 +25,7 @@ if ($latest) {
     if ([version]$latest -gt [version]$local) {
         Write-Host '  有新版本可用。' -ForegroundColor Green
         if ($url) { Write-Host ('  下载：' + $url) -ForegroundColor Green }
-        Write-Host '  更新：先关掉「抓取服务.bat」窗口，用新的 N_m3u8DL-RE.exe 覆盖本目录同名文件，再重新打开服务。' -ForegroundColor Yellow
+        Write-Host '  更新：先关掉「备用入口\抓取服务.bat」窗口，用新的 N_m3u8DL-RE.exe 覆盖 工具 目录里的同名文件，再重新打开服务。' -ForegroundColor Yellow
     } else {
         Write-Host '  已是最新发行版，无需更新。' -ForegroundColor Green
     }

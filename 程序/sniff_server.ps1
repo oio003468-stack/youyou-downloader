@@ -9,17 +9,19 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
-$root = $PSScriptRoot
-$exe = Join-Path $root 'N_m3u8DL-RE.exe'
-$ff = Join-Path $root 'ffmpeg.exe'
-$tmp = Join-Path $root 'tmp'
-$logDir = Join-Path $root 'Logs'
-$cfgPath = Join-Path $root 'config.json'
+# $scriptDir = 程序 目录（脚本自己所在），$root = 软件根目录（悠悠下载器）
+$scriptDir = $PSScriptRoot
+$root = Split-Path -Parent $scriptDir
+$exe = Join-Path $root '工具\N_m3u8DL-RE.exe'
+$ff = Join-Path $root '工具\ffmpeg.exe'
+$tmp = Join-Path $root '运行数据\tmp'
+$logDir = Join-Path $root '运行数据\Logs'
+$cfgPath = Join-Path $root '配置\config.json'
 $VIDEO_EXT = @('.mp4', '.mkv', '.ts', '.flv', '.m4a', '.aac', '.webm', '.mov', '.avi', '.m4v')
 $IMAGE_EXT = @('.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.heic', '.bmp')
 
 if (-not (Test-Path -LiteralPath $exe)) {
-    Write-Host '[!] N_m3u8DL-RE.exe 不在了，请把文件放回本目录。' -ForegroundColor Red
+    Write-Host '[!] 工具\N_m3u8DL-RE.exe 不在了，请确认「工具」文件夹完整。' -ForegroundColor Red
     Start-Sleep -Seconds 3
     exit 1
 }
@@ -58,28 +60,36 @@ if ($script:maxParallel -gt 5) { $script:maxParallel = 5 }
 New-Item -ItemType Directory -Force -Path $script:downloadDir | Out-Null
 
 # ---------- yt-dlp（YouTube / X / Instagram 等站点） ----------
-$script:ytdlp = Join-Path $root 'yt-dlp.exe'
-$script:imageWorker = Join-Path $root 'image_dl.ps1'
+$script:ytdlp = Join-Path $root '工具\yt-dlp.exe'
+$script:imageWorker = Join-Path $scriptDir 'image_dl.ps1'
 $script:psExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 if (-not (Test-Path -LiteralPath $script:psExe)) { $script:psExe = 'powershell.exe' }
 $script:proxy = ''
 if ($cfg.Proxy) { $script:proxy = ([string]$cfg.Proxy).Trim() }
 
 # 代理：配置里写 auto 或留空时，自动探测常见本地代理端口（Clash / v2rayN 等）
+# 代理探测结果缓存：以前每次 /ping 都要逐个端口试 400ms，面板一轮询就把服务拖死
+$script:proxyCache = ''
+$script:proxyCacheAt = [datetime]::MinValue
 function Get-ProxyUrl {
     if ($script:proxy -and $script:proxy -ine 'auto') { return $script:proxy }
+    if (((Get-Date) - $script:proxyCacheAt).TotalSeconds -lt 30) { return $script:proxyCache }
+    $found = ''
     foreach ($p in @(7897, 7890, 7891, 10808, 10809, 1080, 8888, 8080)) {
         $c = $null
         try {
             $c = New-Object System.Net.Sockets.TcpClient
             $iar = $c.BeginConnect('127.0.0.1', $p, $null, $null)
-            if (-not $iar.AsyncWaitHandle.WaitOne(400)) { $c.Close(); continue }
+            if (-not $iar.AsyncWaitHandle.WaitOne(150)) { $c.Close(); continue }
             $c.EndConnect($iar)
             $c.Close()
-            return ('http://127.0.0.1:' + $p)
+            $found = ('http://127.0.0.1:' + $p)
+            break
         } catch { if ($c) { try { $c.Close() } catch { } } }
     }
-    return ''
+    $script:proxyCache = $found
+    $script:proxyCacheAt = Get-Date
+    return $found
 }
 
 # 这些站点页面里没有可直下的分片，必须交给 yt-dlp 解析
@@ -181,7 +191,7 @@ function Get-PageTitle([string]$pageUrl, [string]$cookie, [string]$ua) {
 
 # 从目录里的 cookies.txt 取与该域名匹配的 Cookie 头（插件没带 Cookie 时兜底）
 function Get-CookieHeaderFromFile([string]$u) {
-    $ckPath = Join-Path $root 'cookies.txt'
+    $ckPath = Join-Path $root '配置\cookies.txt'
     if ($cfg.Cookies -and ([string]$cfg.Cookies).Trim()) { $ckPath = ([string]$cfg.Cookies).Trim() }
     if (-not (Test-Path -LiteralPath $ckPath)) { return '' }
     $hostName = ''
@@ -336,7 +346,7 @@ function Start-Job_Download($job) {
         $px = Get-ProxyUrl
         if ($px) { $argStr += ' --proxy "' + $px + '"' }
         # 登录态：X / Instagram 的成人限制、私密内容，游客身份拿不到媒体，必须带 cookies
-        $ckPath = Join-Path $root 'cookies.txt'
+        $ckPath = Join-Path $root '配置\cookies.txt'
         if ($cfg.Cookies -and ([string]$cfg.Cookies).Trim()) { $ckPath = ([string]$cfg.Cookies).Trim() }
         if (Test-Path -LiteralPath $ckPath) { $argStr += ' --cookies "' + $ckPath + '"' }
         if ($job.ua) { $argStr += ' --user-agent "' + ($job.ua -replace '"', '') + '"' }
@@ -347,7 +357,7 @@ function Start-Job_Download($job) {
 
     } elseif ($kindUp -eq 'XDL') {
         # X 主页 / 点赞页 / 媒体页：交给 x_dl.ps1（gallery-dl）批量抓图片和视频
-        $xWorker = Join-Path $root 'x_dl.ps1'
+        $xWorker = Join-Path $scriptDir 'x_dl.ps1'
         if (-not (Test-Path -LiteralPath $xWorker)) {
             $job['state'] = '失败'
             $job['msg'] = '缺少 x_dl.ps1'
@@ -625,7 +635,7 @@ $ytOk = Test-Path -LiteralPath $script:ytdlp
 $pxNow = Get-ProxyUrl
 Write-Host ('  yt-dlp: ' + $(if ($ytOk) { '就绪（YouTube / X / Instagram / TikTok）' } else { '缺失，这类站点会失败' })) -ForegroundColor DarkGray
 Write-Host ('  图片: ' + $(if (Test-Path -LiteralPath $script:imageWorker) { '就绪（网页图片 / X 帖内多图）' } else { '缺少 image_dl.ps1，图片任务会失败' })) -ForegroundColor DarkGray
-$ckNow = Join-Path $root 'cookies.txt'
+$ckNow = Join-Path $root '配置\cookies.txt'
 if ($cfg.Cookies -and ([string]$cfg.Cookies).Trim()) { $ckNow = ([string]$cfg.Cookies).Trim() }
 Write-Host ('  登录态: ' + $(if (Test-Path -LiteralPath $ckNow) { '已启用 cookies.txt（X 受限内容可下载）' } else { '未配置 cookies.txt（X 成人/私密内容会报 No video）' })) -ForegroundColor DarkGray
 Write-Host ('  代理: ' + $(if ($pxNow) { $pxNow } else { '未检测到（墙外站点可能失败）' })) -ForegroundColor DarkGray
@@ -654,6 +664,85 @@ function Read-Body($ctx) {
     } catch { return '' }
 }
 
+function Send-Html($ctx, [string]$html) {
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($html)
+    $ctx.Response.StatusCode = 200
+    $ctx.Response.ContentType = 'text/html; charset=utf-8'
+    $ctx.Response.Headers['Cache-Control'] = 'no-store'
+    try { $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length); $ctx.Response.OutputStream.Close() } catch { }
+}
+
+# 找本机浏览器程序（Chrome 优先，其次 Edge）
+function Find-BrowserExe([string]$which = 'any') {
+    $chrome = @(
+        (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')
+    )
+    $edge = @(
+        (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),
+        (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')
+    )
+    if ($which -ne 'edge') { foreach ($p in $chrome) { if ($p -and (Test-Path -LiteralPath $p)) { return $p } } }
+    if ($which -ne 'chrome') { foreach ($p in $edge) { if ($p -and (Test-Path -LiteralPath $p)) { return $p } } }
+    return ''
+}
+
+# 检测浏览器里是否装了这个插件（扫 Chrome / Edge 的 Preferences，找 "视频图片下载 · M3U8 ..."）
+function Get-PluginStatus {
+    $info = @{ installed = $false; browser = ''; id = ''; name = ''; profile = ''; pluginPath = (Join-Path $root '抓取插件') }
+    $bases = @(
+        @{ name = 'Chrome'; path = (Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data') },
+        @{ name = 'Edge'; path = (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data') }
+    )
+    $hits = @()
+    foreach ($b in $bases) {
+        if (-not (Test-Path -LiteralPath $b.path)) { continue }
+        $profDirs = @(Get-ChildItem -LiteralPath $b.path -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'Default' -or $_.Name -like 'Profile *' })
+        foreach ($d in $profDirs) {
+            foreach ($fn in @('Secure Preferences', 'Preferences')) {
+                $pfile = Join-Path $d.FullName $fn
+                if (-not (Test-Path -LiteralPath $pfile)) { continue }
+                try {
+                    $fs = [System.IO.File]::Open($pfile, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+                    $sr = New-Object System.IO.StreamReader($fs, [System.Text.Encoding]::UTF8)
+                    $txt = $sr.ReadToEnd()
+                    $sr.Close(); $fs.Close()
+                    # 说明：以“加载已解压的扩展程序”装入的插件，Chrome 在 Secure Preferences 里只记录
+                    # location=4 和本地 path（如 D:\...\悠悠下载器\抓取插件），没有 manifest/name 字段；
+                    # 且中文路径有的是字面量、有的是 \uXXXX 转义，所以不做字符串预过滤，直接解析后按 path 判断
+                    $j = $txt | ConvertFrom-Json
+                    if (-not $j -or -not $j.extensions -or -not $j.extensions.settings) { continue }
+                    foreach ($prop in $j.extensions.settings.PSObject.Properties) {
+                        $e = $prop.Value
+                        if (-not $e) { continue }
+                        $nm = ''
+                        if ($e.manifest -and $e.manifest.name) { $nm = [string]$e.manifest.name }
+                        $pth = ''
+                        if ($e.path) { $pth = [string]$e.path }
+                        $isOurs = ($nm -match 'M3U8|视频图片下载') -or ($pth -match '抓取插件')
+                        $enabled = $true; if ($e.disable_reasons -and @($e.disable_reasons).Count -gt 0) { $enabled = $false }; if ($e.state -eq 0) { $enabled = $false }
+                        if ($isOurs) {
+                            $hits += @{ browser = $b.name; profile = $d.Name; id = [string]$prop.Name; name = $nm; path = $pth; enabled = $enabled }
+                        }
+                    }
+                } catch { }
+            }
+        }
+    }
+    if ($hits.Count -gt 0) {
+        # 优先取已启用的；同等条件下优先 Chrome、优先路径就是本目录的
+        $pick = $hits | Sort-Object @{ e = { $_.enabled }; Descending = $true }, @{ e = { $_.browser -eq 'Chrome' }; Descending = $true }, @{ e = { $_.path -eq $info.pluginPath }; Descending = $true } | Select-Object -First 1
+        $info.installed = $true
+        $info.enabled = [bool]$pick.enabled
+        $info.browser = $pick.browser
+        $info.id = $pick.id
+        $info.name = $pick.name
+        $info.profile = $pick.profile
+        $info.installedPath = $pick.path
+    }
+    return $info
+}
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
 $async = $listener.BeginGetContext($null, $null)
@@ -675,6 +764,40 @@ while ($listener.IsListening) {
                 $ctx.Response.Headers['Access-Control-Allow-Private-Network'] = 'true'
                 $ctx.Response.Headers['Access-Control-Max-Age'] = '600'
                 try { $ctx.Response.OutputStream.Close() } catch { }
+
+            } elseif ($path -eq '/' -or $path -eq '/panel' -or $path -eq '/index.html') {
+                $htmlPath = Join-Path $scriptDir 'panel.html'
+                if (Test-Path -LiteralPath $htmlPath) {
+                    Send-Html $ctx ([System.IO.File]::ReadAllText($htmlPath, [System.Text.Encoding]::UTF8))
+                } else {
+                    Write-Json $ctx @{ ok = $false; error = 'panel.html 不存在' } 404
+                }
+
+            } elseif ($path -eq '/plugin-status') {
+                Write-Json $ctx (Get-PluginStatus)
+
+            } elseif ($path -eq '/open-extensions') {
+                # Chrome 不允许命令行直接打开 chrome:// 页面，这里改成把地址复制到剪贴板，用户粘到地址栏回车即可
+                $ok = $false
+                try { Set-Clipboard -Value 'chrome://extensions/'; $ok = $true } catch { }
+                Write-Json $ctx @{ ok = $ok; copied = $ok }
+            } elseif ($path -eq '/launch-tool') {
+                $body = Read-Body $ctx
+                $req = $null
+                try { $req = $body | ConvertFrom-Json } catch { }
+                $tool = ''
+                if ($req -and $req.tool) { $tool = [string]$req.tool }
+                $map = @{ manual = '备用入口\下载视频.bat'; ins = '备用入口\INS下载.bat'; x = '备用入口\X下载.bat'; menu = '高级菜单.cmd' }
+                $file = $map[$tool]
+                $full = ''
+                if ($file) { $full = Join-Path $root $file }
+                if ($full -and (Test-Path -LiteralPath $full)) {
+                    try { Start-Process -FilePath $full -WorkingDirectory $root }
+                    catch { Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c', ('"' + $full + '"')) -WorkingDirectory $root }
+                    Write-Json $ctx @{ ok = $true }
+                } else {
+                    Write-Json $ctx @{ ok = $false; error = '找不到入口: ' + $tool } 400
+                }
 
             } elseif ($path -eq '/ping') {
                 Write-Json $ctx @{ ok = $true; dir = $script:downloadDir; port = $Port; running = ($script:running.Count -gt 0); active = $script:running.Count; parallel = $script:maxParallel; queue = @($script:jobs | Where-Object { $_['state'] -eq '排队中' }).Count; ytdlp = (Test-Path -LiteralPath $script:ytdlp); proxy = (Get-ProxyUrl) }
@@ -791,7 +914,7 @@ while ($listener.IsListening) {
                 # 弹系统"选择文件夹"对话框（用独立 STA 进程，避免主线程 MTA 弹不出来）
                 $picked = ''
                 try {
-                    $helper = Join-Path $root 'pickdir.ps1'
+                    $helper = Join-Path $scriptDir 'pickdir.ps1'
                     if (Test-Path -LiteralPath $helper) {
                         $tmpOut = Join-Path $env:TEMP ('pickdir_' + [guid]::NewGuid().ToString('N') + '.txt')
                         $psExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'

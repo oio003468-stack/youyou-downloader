@@ -1,0 +1,376 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>悠悠下载器 · 控制面板</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d4ed8'/><path d='M16 7v12m0 0l-5-5m5 5l5-5M9 24h14' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 26px 22px 48px; background: #f1f5f9; color: #0f172a;
+    font-family: "Microsoft YaHei", system-ui, -apple-system, sans-serif; font-size: 13.5px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  h1 { font-size: 21px; margin: 0; letter-spacing: .5px; }
+  .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #e2e8f0; color: #475569; display: inline-flex; align-items: center; }
+  .pill.on { background: #dcfce7; color: #166534; }
+  .pill.off { background: #fee2e2; color: #991b1b; }
+  .sub { color: #64748b; font-size: 12.5px; margin: 2px 0 18px; }
+  .card {
+    background: #fff; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 0 0 1px rgba(15,23,42,.04);
+  }
+  .card h2 { font-size: 13.5px; margin: 0 0 12px; color: #1e293b; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+  .row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .row:last-child { margin-bottom: 0; }
+  .lbl { flex: 0 0 76px; color: #64748b; font-size: 12.5px; }
+  .grow { flex: 1 1 auto; min-width: 0; }
+  code, .path {
+    font-family: Consolas, "Courier New", monospace; font-size: 12px; color: #1e293b;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 5px 8px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block;
+  }
+  button {
+    border: 0; border-radius: 7px; padding: 7px 13px; cursor: pointer; font-size: 12.5px;
+    font-family: inherit; background: #1d4ed8; color: #fff; white-space: nowrap;
+  }
+  button:hover { background: #1e40af; }
+  button:disabled { background: #94a3b8; cursor: default; }
+  button.ghost { background: #f1f5f9; color: #1e293b; box-shadow: inset 0 0 0 1px #cbd5e1; }
+  button.ghost:hover { background: #e2e8f0; }
+  button.danger { background: #fee2e2; color: #b91c1c; box-shadow: inset 0 0 0 1px #fecaca; }
+  button.danger:hover { background: #fecaca; }
+  button.small { padding: 4px 9px; font-size: 12px; }
+  input[type=text] {
+    flex: 1 1 auto; min-width: 0; border: 1px solid #cbd5e1; border-radius: 7px;
+    padding: 7px 9px; font-size: 12.5px; font-family: inherit; outline: none; color: #0f172a;
+  }
+  input[type=text]:focus { border-color: #1d4ed8; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .ok { background: #22c55e; } .bad { background: #ef4444; } .warn { background: #f59e0b; }
+  .hint { color: #64748b; font-size: 12px; line-height: 1.7; margin-top: 6px; }
+  .msg { font-size: 12.5px; margin-top: 8px; min-height: 18px; }
+  .msg.ok { color: #15803d; } .msg.err { color: #dc2626; }
+  .bar { height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden; margin: 4px 0 8px; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2563eb, #38bdf8); border-radius: 99px; transition: width .4s; }
+  .nowline { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+  .nowline .nm { color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nowline .st { color: #2563eb; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+  th { text-align: left; color: #64748b; font-weight: 500; padding: 6px 4px; border-bottom: 1px solid #e2e8f0; }
+  td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: top; }
+  td.nm { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  td.st-ok { color: #15803d; } td.st-bad { color: #dc2626; } td.st-run { color: #2563eb; }
+  .empty { color: #94a3b8; font-size: 12.5px; padding: 10px 0 4px; }
+  .banner { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 9px; padding: 10px 12px; font-size: 12.5px; line-height: 1.8; margin-bottom: 10px; }
+  .banner ol { margin: 4px 0 8px; padding-left: 18px; }
+  .inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .overlay { position: fixed; inset: 0; background: rgba(241,245,249,.94); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; z-index: 10; text-align: center; }
+  .overlay h3 { margin: 0; font-size: 18px; }
+  .overlay p { margin: 0; color: #64748b; }
+  footer { color: #94a3b8; font-size: 12px; text-align: center; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>悠悠下载器</h1>
+    <span class="pill" id="pill"><span class="dot warn"></span>连接中…</span>
+  </header>
+  <div class="sub">本地下载服务控制面板 · 只监听 127.0.0.1 · 关闭本页不影响后台下载</div>
+
+  <div class="card">
+    <h2>服务状态
+      <button class="danger small" id="btnQuit" title="停止后台下载服务与托盘图标">停止服务</button>
+    </h2>
+    <div class="row"><span class="lbl">本地服务</span><span class="grow" id="svc">检测中…</span></div>
+    <div class="row"><span class="lbl">下载目录</span><span class="grow"><span class="path" id="dir">—</span></span></div>
+    <div class="row"><span class="lbl">yt-dlp</span><span class="grow" id="yt">检测中…</span></div>
+    <div class="row"><span class="lbl">代理</span><span class="grow" id="px">检测中…</span></div>
+  </div>
+
+  <div class="card">
+    <h2>下载任务
+      <button class="ghost small" id="btnClear">清空已结束</button>
+    </h2>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="nowline"><span class="nm" id="nowName">暂无下载任务</span><span class="st" id="nowStat"></span></div>
+    <div id="jobsBox"></div>
+  </div>
+
+  <div class="card">
+    <h2>粘贴链接直接下载</h2>
+    <div class="row">
+      <input type="text" id="url" placeholder="粘贴视频页 / 直链 / 图片地址（YouTube / X / INS / m3u8 / mp4 / jpg）">
+      <button id="btnAdd">下载</button>
+    </div>
+    <div class="hint">支持整页链接（YouTube / X / INS 等自动用 yt-dlp 解析）和 .m3u8 / .mpd / 直链 mp4、图片地址。</div>
+    <div class="msg" id="addMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>下载目录</h2>
+    <div class="row">
+      <span class="lbl"></span>
+      <button class="ghost" id="btnOpen">打开目录</button>
+      <button class="ghost" id="btnPick">选择文件夹…</button>
+    </div>
+    <div class="row">
+      <span class="lbl">手动输入</span>
+      <input type="text" id="dirInput" placeholder="例如 D:\视频\下载">
+      <button class="ghost" id="btnSaveDir">保存</button>
+    </div>
+    <div class="hint">「选择文件夹」会弹出系统目录选择框；目录不存在会自动创建，改完立即生效并记住。</div>
+    <div class="msg" id="dirMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>浏览器插件</h2>
+    <div class="row"><span class="lbl">安装状态</span><span class="grow" id="extState">检测中…</span></div>
+    <div id="extGuide" style="display:none">
+      <div class="banner">
+        <b>还没检测到浏览器插件。</b>装一次即可（以后不用再装）：
+        <ol>
+          <li>点下面「复制插件路径」</li>
+          <li>点「复制 chrome://extensions 地址」，粘贴到 Chrome 地址栏回车</li>
+          <li>打开右上角「开发者模式」→ 点「加载已解压的扩展程序」</li>
+          <li>在地址栏或选择框按 Ctrl+V 粘贴路径，选中「抓取插件」文件夹</li>
+          <li>装好后回到这里点「重新检测」</li>
+        </ol>
+        <div class="inline">
+          <button class="small" id="btnCopyExt">复制插件路径</button>
+          <button class="ghost small" id="btnOpenExt">复制 chrome://extensions 地址</button>
+          <button class="ghost small" id="btnRecheck">重新检测</button>
+        </div>
+      </div>
+    </div>
+    <div class="hint" id="extHint">装好后，在网页的视频 / 图片右上角会出现下载按钮；点浏览器工具栏的扩展图标可打开插件自己的设置页。</div>
+  </div>
+
+  <div class="card">
+    <h2>其它入口</h2>
+    <div class="inline">
+      <button class="ghost" id="btnManual">手动粘贴窗口</button>
+      <button class="ghost" id="btnIns">INS 博主批量下载</button>
+      <button class="ghost" id="btnX">X 博主批量下载</button>
+    </div>
+    <div class="hint">这三个按钮会打开独立的命令行窗口（和以前一样），适合批量任务。</div>
+  </div>
+
+  <footer>悠悠下载器 · 本地服务 127.0.0.1:<span id="portTxt">18632</span></footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <h3>服务已停止</h3>
+  <p>可以直接关闭此页面。想再次使用，双击桌面「悠悠下载器」图标即可。</p>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var base = location.origin;
+  var stopped = false;
+
+  function api(path, body, timeoutMs) {
+    var opt = body !== undefined
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      : { method: 'GET', cache: 'no-store' };
+    var ctl = new AbortController();
+    var t = setTimeout(function () { ctl.abort(); }, timeoutMs || 12000);
+    return fetch(base + path, Object.assign({ signal: ctl.signal }, opt))
+      .then(function (r) { clearTimeout(t); return r.json(); });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // ---------- 状态 ----------
+  var lastDir = '';
+  function refresh() {
+    if (stopped) return;
+    api('/ping', undefined, 2500).then(function (p) {
+      if (!p || !p.ok) throw new Error('offline');
+      $('pill').className = 'pill on';
+      $('pill').innerHTML = '<span class="dot ok"></span>运行中';
+      $('svc').innerHTML = '<span class="dot ok"></span>运行中（127.0.0.1:' + esc(p.port) + '）';
+      $('yt').innerHTML = p.ytdlp ? '<span class="dot ok"></span>就绪（YouTube / X / INS 等）' : '<span class="dot warn"></span>缺少 yt-dlp.exe';
+      $('px').innerHTML = p.proxy ? '<span class="dot ok"></span>' + esc(p.proxy) : '<span class="dot warn"></span>未检测到本地代理（墙外站点可能失败）';
+      if (p.dir) { $('dir').textContent = p.dir; if (p.dir !== lastDir) { lastDir = p.dir; $('dirInput').value = p.dir; } }
+      if (p.port) $('portTxt').textContent = p.port;
+      refreshJobs();
+    }).catch(function () {
+      $('pill').className = 'pill off';
+      $('pill').innerHTML = '<span class="dot bad"></span>未连接';
+      $('svc').innerHTML = '<span class="dot bad"></span>服务没有响应';
+    });
+  }
+
+  function stClass(s) {
+    if (s === '完成') return 'st-ok';
+    if (s === '失败') return 'st-bad';
+    if (s === '下载中') return 'st-run';
+    return '';
+  }
+
+  function refreshJobs() {
+    api('/status', undefined, 4000).then(function (st) {
+      if (!st || !st.jobs) return;
+      var now = st.now;
+      var pct = 0;
+      if (now) {
+        pct = Math.max(0, Math.min(100, Number(now.percent) || 0));
+        $('nowName').textContent = now.name || '下载中';
+        var extra = [];
+        if (now.size) extra.push(now.size);
+        if (now.speed) extra.push(now.speed);
+        $('nowStat').textContent = pct.toFixed(1) + '%' + (extra.length ? ' · ' + extra.join(' · ') : '');
+      } else {
+        $('nowName').textContent = '暂无下载任务 — 在网页视频右上角点下载按钮，或在上面粘贴链接';
+        $('nowStat').textContent = '';
+      }
+      $('barFill').style.width = pct + '%';
+      var list = st.jobs.slice().reverse().slice(0, 15);
+      if (!list.length) { $('jobsBox').innerHTML = '<div class="empty">还没有下载记录</div>'; return; }
+      var h = '<table><tr><th>文件名</th><th>状态</th><th>进度</th><th>速度</th><th>说明</th></tr>';
+      list.forEach(function (j) {
+        var p = (Number(j.percent) || 0).toFixed(0) + '%';
+        var stt = j.state || '';
+        var note = j.msg || j.file || j.endedAt || j.addedAt || '';
+        h += '<tr><td class="nm" title="' + esc(j.name) + '">' + esc(j.name) + '</td>' +
+             '<td class="' + stClass(stt) + '">' + esc(stt) + '</td>' +
+             '<td>' + p + '</td><td>' + esc(j.speed || '') + '</td>' +
+             '<td class="nm" title="' + esc(note) + '">' + esc(note) + '</td></tr>';
+      });
+      h += '</table>';
+      $('jobsBox').innerHTML = h;
+    }).catch(function () { });
+  }
+
+  // ---------- 粘贴下载 ----------
+  function guessKind(u) {
+    var s = String(u || '').split('#')[0].toLowerCase();
+    if (/\.(jpg|jpeg|png|webp|gif|avif|heic|bmp)(\?|$)/.test(s) || s.indexOf('pbs.twimg.com/media/') >= 0) return 'IMG';
+    var m = s.match(/\.(mp4|flv|ts|mkv|webm|mov|avi|m4v)(\?|$)/);
+    if (m) return m[1].toUpperCase();
+    return '';
+  }
+
+  function addUrl() {
+    var u = $('url').value.trim();
+    if (!u) { $('addMsg').className = 'msg err'; $('addMsg').textContent = '先粘贴一个链接'; return; }
+    $('btnAdd').disabled = true;
+    $('addMsg').className = 'msg'; $('addMsg').textContent = '正在提交…';
+    api('/add', { url: u, title: '', pageUrl: u, cookie: '', ua: navigator.userAgent, kind: guessKind(u), images: [] }).then(function (r) {
+      $('btnAdd').disabled = false;
+      if (r && r.ok) {
+        $('addMsg').className = 'msg ok';
+        $('addMsg').textContent = '已加入下载队列：' + (r.name || '') + ' → ' + (r.dir || '');
+        $('url').value = '';
+        refreshJobs();
+      } else {
+        $('addMsg').className = 'msg err';
+        $('addMsg').textContent = '提交失败：' + ((r && r.error) || '未知错误');
+      }
+    }).catch(function (e) {
+      $('btnAdd').disabled = false;
+      $('addMsg').className = 'msg err';
+      $('addMsg').textContent = '提交失败：服务没有响应（' + e.message + '）';
+    });
+  }
+
+  // ---------- 目录 ----------
+  $('btnOpen').onclick = function () { api('/open', {}).catch(function () { }); };
+  $('btnPick').onclick = function () {
+    $('dirMsg').className = 'msg'; $('dirMsg').textContent = '请在弹出的系统窗口里选择目录…';
+    $('btnPick').disabled = true;
+    api('/pickdir', {}, 300000).then(function (r) {
+      $('btnPick').disabled = false;
+      if (r && r.ok) {
+        $('dirMsg').className = 'msg ok'; $('dirMsg').textContent = '下载目录已改为：' + r.dir;
+        lastDir = r.dir; $('dir').textContent = r.dir; $('dirInput').value = r.dir;
+      } else {
+        $('dirMsg').className = 'msg err'; $('dirMsg').textContent = '没有改动：' + ((r && r.error) || '');
+      }
+    }).catch(function () { $('btnPick').disabled = false; $('dirMsg').className = 'msg err'; $('dirMsg').textContent = '超时或服务无响应'; });
+  };
+  $('btnSaveDir').onclick = function () {
+    var d = $('dirInput').value.trim();
+    if (!d) return;
+    api('/setdir', { dir: d }).then(function (r) {
+      if (r && r.ok) {
+        $('dirMsg').className = 'msg ok'; $('dirMsg').textContent = '已保存：' + r.dir;
+        lastDir = r.dir; $('dir').textContent = r.dir;
+      } else {
+        $('dirMsg').className = 'msg err'; $('dirMsg').textContent = '保存失败：' + ((r && r.error) || '');
+      }
+    }).catch(function () { $('dirMsg').className = 'msg err'; $('dirMsg').textContent = '服务没有响应'; });
+  };
+
+  // ---------- 插件 ----------
+  var pluginPath = '';
+  function refreshExt() {
+    api('/plugin-status', undefined, 15000).then(function (r) {
+      if (!r) return;
+      pluginPath = r.pluginPath || pluginPath;
+      if (r.installed) {
+        var where = (r.browser || '') + (r.profile ? ' · ' + r.profile : '');
+        if (r.enabled === false) {
+          $('extState').innerHTML = '<span class="dot warn"></span>已安装但被停用' + (where ? '（' + esc(where) + '）' : '') + ' · 请到 chrome://extensions 打开它的开关';
+        } else {
+          $('extState').innerHTML = '<span class="dot ok"></span>已安装' + (where ? '（' + esc(where) + '）' : '') + ' · 在网页视频 / 图片右上角点下载按钮即可';
+        }
+        $('extGuide').style.display = 'none';
+      } else {
+        $('extState').innerHTML = '<span class="dot warn"></span>未检测到（装一次即可）';
+        $('extGuide').style.display = 'block';
+      }
+    }).catch(function () { $('extState').innerHTML = '<span class="dot warn"></span>检测失败'; });
+  }
+  $('btnCopyExt').onclick = function () {
+    var done = function () { $('btnCopyExt').textContent = '已复制 ✓'; setTimeout(function () { $('btnCopyExt').textContent = '复制插件路径'; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pluginPath).then(done, function () { prompt('复制下面的路径：', pluginPath); });
+    } else { prompt('复制下面的路径：', pluginPath); }
+  };
+  $('btnOpenExt').onclick = function () {
+    var b = $('btnOpenExt');
+    api('/open-extensions', {}).then(function (r) {
+        if (r && r.ok) {
+            b.textContent = '已复制 ✓ 粘到地址栏回车';
+            setTimeout(function () { b.textContent = '复制 chrome://extensions 地址'; }, 2600);
+        }
+    }).catch(function () { });
+};
+  $('btnRecheck').onclick = function () { $('extState').textContent = '重新检测中…'; refreshExt(); };
+
+  // ---------- 其它工具 ----------
+  function launch(tool) { api('/launch-tool', { tool: tool }).catch(function () { }); }
+  $('btnManual').onclick = function () { launch('manual'); };
+  $('btnIns').onclick = function () { launch('ins'); };
+  $('btnX').onclick = function () { launch('x'); };
+
+  // ---------- 清空 / 停止 ----------
+  $('btnClear').onclick = function () { api('/clear', {}).then(refreshJobs).catch(function () { }); };
+  $('btnQuit').onclick = function () {
+    if (!confirm('确定停止悠悠下载器的后台服务吗？正在下载的任务会被中断。')) return;
+    stopped = true;
+    api('/quit', {}, 2000).catch(function () { });
+    setTimeout(function () { $('overlay').style.display = 'flex'; }, 800);
+  };
+
+  $('btnAdd').onclick = addUrl;
+  $('url').addEventListener('keydown', function (e) { if (e.key === 'Enter') addUrl(); });
+  $('dirInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnSaveDir').click(); });
+
+  refreshExt();
+  refresh();
+  setInterval(refresh, 1000);
+})();
+</script>
+</body>
+</html>

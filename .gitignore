@@ -1,20 +1,24 @@
-# 第三方可执行内核（请按 README 自行下载放置）
+# 第三方可执行内核（请按 README 自行下载放进 工具\ 目录）
 *.exe
 
-# 登录 Cookie / 日志 / 缓存 / 下载产物
+# 登录 Cookie（仅保存在本机，请勿提交）
 cookies.txt
 ins_cookies.txt
-log.txt
+配置/cookies.txt
+配置/ins_cookies.txt
+
+# 运行数据 / 日志 / 缓存 / 下载产物
+运行数据/
 Logs/
 tmp/
 output/
-_tools/cache.sqlite3
+log.txt
+工具/cache.sqlite3
 
-# 备份与打包产物
+# 旧备份与打包产物
+_归档/
 _备份*/
 打包/
-*.zip
-*.xpi
 
 # 常规忽略
 __pycache__/

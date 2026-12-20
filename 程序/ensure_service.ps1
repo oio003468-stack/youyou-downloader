@@ -1,8 +1,8 @@
 ﻿param([int]$Port = 18632)
 
 # 守护脚本：端口没人监听就把抓取服务拉起来（开机自启 + 定时检查都会调它）
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$server = Join-Path $root 'sniff_server.ps1'
+$root = Split-Path -Parent $PSScriptRoot
+$server = Join-Path $PSScriptRoot 'sniff_server.ps1'
 if (-not (Test-Path -LiteralPath $server)) { exit 1 }
 
 # 端口已有人监听 = 服务在跑，直接退出
