@@ -86,6 +86,13 @@ Detailed documentation (Chinese):
 | `Threads` | Download threads per job, default `64` |
 | `MaxParallel` | Parallel jobs, default `2` |
 
+## X (Twitter) downloads need `cookies.txt`
+
+X (Twitter) requires a logged-in session for most video downloads. If X downloads fail (for example "login required", 403, or the video simply won't download), export your x.com login cookies in **Netscape cookie format** and save the file as `配置\cookies.txt`, then try again:
+
+- The file stays on your own PC and is listed in `.gitignore` — never upload or share it.
+- Without `配置\cookies.txt`, X downloads may not work.
+
 ## What's new (2026-12-20)
 
 - Added the **one-click launcher** (`启动.cmd` + `程序\launcher.ps1`, `tray.ps1`, `launch.vbs`): no console window, tray icon with menu (including start with Windows) and automatic opening of the control panel.
@@ -190,6 +197,13 @@ Detailed documentation (Chinese):
 | `NameMode` | `title` = 按网页标题命名，`num` = 按 1、2、3… 编号 |
 | `Threads` | 每个任务的下载线程数，默认 `64` |
 | `MaxParallel` | 同时下载的任务数，默认 `2` |
+
+### X（推特）下载需要 `cookies.txt`
+
+X（推特）的视频下载需要登录态。如果 X 的下载失败（例如提示需要登录、403、下不了），请把登录 x.com 后的 Cookie 导出为 **Netscape 格式**，保存为 `配置\cookies.txt`，然后重试：
+
+- 该文件只保存在你自己电脑上，且已被 `.gitignore` 忽略——请勿上传或分享。
+- 没有 `配置\cookies.txt` 时，X 的下载可能无法使用。
 
 ### 本次更新（2026-12-20）
 
